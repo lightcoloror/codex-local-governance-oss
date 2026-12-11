@@ -73,3 +73,36 @@ local tool event. See [bundle scope](contracts/portable/v1/README.md) and
 `AVAILABILITY.json`. The optional native review renderer/lifecycle integration
 is not distributed. Its frozen public intake schema remains a consumer copy;
 another project's review receipt cannot replace its native behavior.
+
+## Orchestration & Guard Modules (v0.2.0)
+
+Version 0.2.0 adds three sanitized, domain-agnostic control-plane modules under the same offline metadata-and-gate philosophy:
+
+1. **Stage-Lease Pipeline Orchestrator (`governance-pipeline`, `pipeline_lease_guard.py`, `pipeline_orchestrator.py`)**
+   - Locks pipeline specifications by SHA-256 (`init`) and re-verifies spec integrity before each stage (`run`, fail-closed `RC=2` on tamper).
+   - Issues short-lived digest-signed `_pipeline/stage_lease.json` tokens bound to `project_dir`, `stage_id`, `pipeline_sha256`, `expires_at_utc`, and `allowed_terminal_actions`.
+   - Supports three worker modes: `command` (`shell=False`), `human_gate` (pauses with `RC=10` `AWAITING_HUMAN` until `approve --quote ...`), and `host_agent` (pauses with `RC=11` `AWAITING_HOST_AGENT` while keeping the stage lease active until `submit-host-output`).
+   - Renders offline, script-free static HTML dashboards (`_pipeline/dashboard.html`) and structural visual diffs (`diff-visual`).
+
+   ```sh
+   governance-pipeline init --pipeline examples/orchestration/sample-hybrid-pipeline.v1.json --project-dir .tmp-run --input topic=quarterly-ops
+   governance-pipeline run --project-dir .tmp-run
+   governance-pipeline approve --project-dir .tmp-run --stage s2_human_review --quote "Approved by reviewer for synthesis"
+   governance-pipeline run --project-dir .tmp-run
+   ```
+
+2. **Config-Driven PreToolUse Guard (`governance-pretooluse-guard`, `pretooluse_guard.py`)**
+   - Evaluates tool-call JSON payloads against declarative policy files (`examples/orchestration/pretooluse-policy.synthetic.json`): enforces watchdog wrappers on heavy commands, verifies active stage leases (or audited `--bypass-pipeline-lease --bypass-reason` overrides) for protected terminal scripts, and blocks forbidden flags.
+
+   ```sh
+   governance-pretooluse-guard --policy examples/orchestration/pretooluse-policy.synthetic.json --event-file event.json --lease-root .tmp-run
+   ```
+
+3. **Declarative Route Table & Visual-Semantic Coupling Gate (`governance-visual-gate`, `visual_coupling_gate.py`)**
+   - `recommend-route`: resolves platform, style profile, and page role (or alias) against a declarative JSON route table (`examples/orchestration/route-table.synthetic.json`), failing closed (`RC=2`) on unknown combinations.
+   - `validate-spec`: checks `visual-coupling-spec.schema.v1.json` (using an empty JSON Schema `Registry()`), WCAG contrast (`>= 4.5:1`), safe canvas margins, cliché-icon bans, documentary rights/privacy flags, and mandatory binding of every data claim `anchor_id` to an explicit visual element.
+
+   ```sh
+   governance-visual-gate recommend-route --routes examples/orchestration/route-table.synthetic.json --platform portrait_feed --page-role step_roadmap --profile primary
+   governance-visual-gate validate-spec --spec examples/orchestration/visual-spec.synthetic.json --routes examples/orchestration/route-table.synthetic.json
+   ```

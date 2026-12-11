@@ -1,0 +1,72 @@
+{
+  "schema_version": "visual-coupling-spec.v1",
+  "spec_id": "quarterly-ops-summary",
+  "platform": "portrait_feed",
+  "aspect_ratio": "3:4",
+  "canvas": {
+    "width": 1080,
+    "height": 1440,
+    "safe_margin_px": 48
+  },
+  "palette": {
+    "background_hex": "#FFFDF8",
+    "surface_hex": "#FFFFFF",
+    "text_hex": "#1E293B",
+    "muted_text_hex": "#475569",
+    "accent_hex": "#D97706"
+  },
+  "pages": [
+    {
+      "page_id": "page-1",
+      "page_index": 1,
+      "route_id": "deterministic-chart",
+      "title": "Latency Comparison Across Modes",
+      "text_blocks": [
+        { "id": "tb_title", "role": "title", "text": "Median Processing Latency by Stage" },
+        { "id": "tb_metric", "role": "body", "text": "Batch pipeline completes in 18s versus 64s baseline." },
+        { "id": "tb_badge", "role": "badge", "text": "Verified Run" }
+      ],
+      "data_claims": [
+        {
+          "claim_id": "claim_latency",
+          "statement": "18s vs 64s median completion time",
+          "anchor_id": "ve_bar_chart",
+          "unit": "seconds",
+          "source_ref": "examples/synthetic-benchmark"
+        }
+      ],
+      "visual_elements": [
+        {
+          "id": "ve_bar_chart",
+          "kind": "data-chart",
+          "binds_to_text": "tb_metric",
+          "semantic_role": "data-encoding",
+          "semantic_purpose": "Quantify latency delta between baseline and guarded runs",
+          "deletion_impact": "Removing this chart leaves the 18s vs 64s claim without scaled visual encoding.",
+          "x_pct": 8,
+          "y_pct": 22,
+          "w_pct": 84,
+          "h_pct": 48
+        },
+        {
+          "id": "ve_badge_icon",
+          "kind": "icon",
+          "icon_id": "shield-check",
+          "binds_to_text": "tb_badge",
+          "semantic_role": "status-icon",
+          "semantic_purpose": "Indicate verified check status next to badge label",
+          "deletion_impact": "Removing the status badge removes the immediate pass indicator next to tb_badge.",
+          "x_pct": 10,
+          "y_pct": 76,
+          "w_pct": 12,
+          "h_pct": 8
+        }
+      ],
+      "coherence_proof": {
+        "why_merged_visual": "Each chart and status icon directly encodes or verifies an adjacent claim block.",
+        "standalone_decoration_count": 0,
+        "deletion_test_passed": true
+      }
+    }
+  ]
+}

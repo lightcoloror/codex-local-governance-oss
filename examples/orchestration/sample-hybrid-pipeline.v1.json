@@ -1,0 +1,51 @@
+{
+  "schema_version": "local-pipeline.v1",
+  "pipeline_version": "1.0.0",
+  "name": "Synthetic Hybrid Synthesis Pipeline",
+  "description": "Three-stage pipeline combining local preparation, a verbatim human approval gate, and a calling host-agent synthesis stage.",
+  "domain": "quarterly_report",
+  "required_inputs": ["topic"],
+  "stages": [
+    {
+      "id": "s1_prepare",
+      "title": "Prepare workspace evidence",
+      "owner": "system/deterministic",
+      "ttl_sec": 120,
+      "outputs": ["artifacts/prep.json"],
+      "worker": {
+        "type": "command",
+        "argv": [
+          "python",
+          "-c",
+          "import json; from pathlib import Path; p = Path('artifacts/prep.json'); p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps({'topic': '{inputs.topic}', 'ready': True}), encoding='utf-8')"
+        ]
+      }
+    },
+    {
+      "id": "s2_human_review",
+      "title": "Human review confirmation",
+      "owner": "human/reviewer",
+      "ttl_sec": 300,
+      "worker": {
+        "type": "human_gate",
+        "prompt": "Confirm local evidence for topic '{inputs.topic}' before host synthesis.",
+        "require_user_quote": true,
+        "min_quote_length": 4
+      }
+    },
+    {
+      "id": "s3_host_synthesis",
+      "title": "Calling host-agent synthesis",
+      "owner": "calling-host-agent",
+      "ttl_sec": 600,
+      "allowed_terminal_actions": ["submit_summary"],
+      "outputs": ["artifacts/final_summary.json"],
+      "worker": {
+        "type": "host_agent",
+        "evidence_paths": ["artifacts/prep.json"],
+        "expected_output": "artifacts/final_summary.json",
+        "prompt_template": "Synthesize final report for '{inputs.topic}' under '{project_dir}' using lease '{stage_lease_path}'."
+      }
+    }
+  ]
+}

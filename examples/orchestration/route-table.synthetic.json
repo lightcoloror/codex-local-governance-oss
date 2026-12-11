@@ -1,0 +1,89 @@
+{
+  "schema_version": "visual-route-table.v1",
+  "version": "1.0.0",
+  "platforms": ["portrait_feed", "article_card", "formal_report", "generic_card"],
+  "style_profiles": {
+    "primary": {
+      "label": "Editorial Illustrated",
+      "primary_styles": ["craft-paper", "instruction-diagram", "transit-map"],
+      "avoid_styles": ["cyberpunk-neon", "pixel-art"]
+    },
+    "secondary": {
+      "label": "Technical Schematic",
+      "primary_styles": ["technical-schematic", "wireframe-grid", "bold-editorial"],
+      "avoid_styles": ["storybook-pastel"]
+    }
+  },
+  "routes": [
+    {
+      "id": "metaphor-scene",
+      "name": "Unified Visual Metaphor Scene",
+      "hard_constraints": {
+        "require_concrete_metaphor": true,
+        "forbid_cliche_icons": true
+      }
+    },
+    {
+      "id": "deterministic-chart",
+      "name": "Deterministic Vector Data Chart",
+      "hard_constraints": {
+        "max_bars": 4,
+        "require_unit_and_source": true
+      }
+    },
+    {
+      "id": "hybrid-overlay",
+      "name": "Text-Free Plate + Vector Overlay",
+      "hard_constraints": {
+        "plate_must_be_text_free": true,
+        "min_wcag_contrast": 4.5
+      }
+    },
+    {
+      "id": "evidence-annotated",
+      "name": "Redacted Documentary Capture + Callouts",
+      "hard_constraints": {
+        "require_rights_verified": true,
+        "require_privacy_scrubbed": true
+      }
+    }
+  ],
+  "page_roles": [
+    {
+      "id": "concept_overview",
+      "aliases": ["cover", "thesis", "metaphor"],
+      "primary_route": "metaphor-scene",
+      "fallback_route": "hybrid-overlay",
+      "required_checks": ["check_claim_anchors", "check_contrast"],
+      "rationale": "Conceptual opening cards require unified visual metaphor cohesion."
+    },
+    {
+      "id": "step_roadmap",
+      "aliases": ["steps", "roadmap", "checklist"],
+      "primary_route": "metaphor-scene",
+      "fallback_route": "hybrid-overlay",
+      "preferred_styles_by_profile": {
+        "primary": ["instruction-diagram", "transit-map"],
+        "secondary": ["technical-schematic", "wireframe-grid"]
+      },
+      "required_checks": ["check_claim_anchors", "check_safe_margins"],
+      "rationale": "Ordered multi-step workflows map cleanly to schematic routes and checklists."
+    },
+    {
+      "id": "strict_numeric_comparison",
+      "aliases": ["numeric", "benchmark", "bar_chart"],
+      "primary_route": "deterministic-chart",
+      "fallback_route": "hybrid-overlay",
+      "required_checks": ["check_unit_and_source", "check_claim_anchors"],
+      "rationale": "Exact numeric comparisons require deterministic bar geometry and explicit units."
+    },
+    {
+      "id": "document_evidence",
+      "aliases": ["evidence", "capture", "screenshot"],
+      "primary_route": "evidence-annotated",
+      "fallback_route": null,
+      "required_checks": ["check_rights_and_privacy", "check_claim_anchors"],
+      "rationale": "Documentary captures must be verified and scrubbed rather than generated."
+    }
+  ]
+}

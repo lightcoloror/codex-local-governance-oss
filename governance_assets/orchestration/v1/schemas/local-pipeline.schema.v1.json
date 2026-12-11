@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Local Deterministic Pipeline Specification Schema v1",
+  "type": "object",
+  "required": ["schema_version", "pipeline_version", "name", "stages"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "local-pipeline.v1" },
+    "pipeline_version": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "domain": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,39}$" },
+    "required_inputs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" }
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "owner", "worker"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-zA-Z0-9_-]+$" },
+          "title": { "type": "string", "minLength": 1 },
+          "owner": { "type": "string", "minLength": 1 },
+          "ttl_sec": { "type": "integer", "minimum": 10, "maximum": 7200 },
+          "allowed_terminal_actions": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{2,63}$" }
+          },
+          "outputs": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "worker": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type", "argv"],
+                "properties": {
+                  "type": { "const": "command" },
+                  "argv": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": { "type": "string", "minLength": 1 }
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type", "prompt"],
+                "properties": {
+                  "type": { "const": "human_gate" },
+                  "prompt": { "type": "string", "minLength": 4 },
+                  "require_user_quote": { "type": "boolean" },
+                  "min_quote_length": { "type": "integer", "minimum": 1, "maximum": 128 }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["type", "prompt_template"],
+                "properties": {
+                  "type": { "const": "host_agent" },
+                  "prompt_template": { "type": "string", "minLength": 4 },
+                  "evidence_paths": {
+                    "type": "array",
+                    "items": { "type": "string", "minLength": 1 }
+                  },
+                  "expected_output": { "type": "string", "minLength": 1 }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

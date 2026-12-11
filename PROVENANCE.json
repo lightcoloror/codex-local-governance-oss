@@ -1,7 +1,7 @@
 {
-  "edition": "0.1.1",
+  "edition": "0.2.0",
   "tool": "Codex",
-  "date": "2026-11-07",
+  "date": "2026-12-11",
   "sources": [
     {
       "repository": "lightcoloror/codex-local-governance",
@@ -189,20 +189,52 @@
           "sha256": "2a9d82c7f37caadf72436764de67e4042942b8dea2ec9456ed5c43daf7eba074"
         }
       ]
+    },
+    {
+      "repository": "lightcoloror/codex-local-governance",
+      "commit": "d799d71a689f810a4b79f04d640d8ddd17b6eda4",
+      "license": "Apache-2.0",
+      "edition_scope": "0.2.0",
+      "selected": [
+        {
+          "path": "snapshots/control-plane-orchestration-20261211/scripts/pipeline_lease_guard.py",
+          "role": "Sanitized source for pipeline_lease_guard.py"
+        },
+        {
+          "path": "snapshots/self-media-pipeline-frontdoor-20261210/scripts/self_media_pipeline_orchestrator.py",
+          "role": "Sanitized source for pipeline_orchestrator.py and governance_assets/orchestration/v1/schemas/local-pipeline.schema.v1.json"
+        },
+        {
+          "path": "snapshots/self-media-pipeline-frontdoor-20261210/scripts/ag_pretooluse_watchdog_hook.py",
+          "role": "Sanitized config-driven source for pretooluse_guard.py"
+        },
+        {
+          "path": "snapshots/control-plane-orchestration-20261211/config/self-media-pipelines/infographic-routes.v1.json",
+          "role": "Sanitized schema/template pattern for visual_coupling_gate.py recommend-route and examples/orchestration/route-table.synthetic.json"
+        },
+        {
+          "path": "snapshots/control-plane-orchestration-20261211/scripts/graphic_note_visual_gate.py",
+          "role": "Sanitized source for visual_coupling_gate.py and governance_assets/orchestration/v1/schemas/visual-coupling-spec.schema.v1.json"
+        }
+      ]
     }
   ],
   "exclusions": [
     "private snapshots except exact generic schema and helper selections",
     "actual inventories, queues, task receipts and operational status",
     "workspace task compiler and action executor",
-    "full content routing validator and deployed Skills: maintained by the self-media edition"
+    "full content routing validator and deployed Skills: maintained by the self-media edition",
+    "private media, editorial domain rules, platform account profiles, and local workstation paths"
   ],
   "adaptations": [
     "configurable unique safe tool ids replace fixed internal inventory",
     "synthetic examples replace actual manifest states",
     "bundled AST-selected pinned manifest adapter",
     "empty JSON Schema Registry disables remote retrieval",
-    "receipt integrity helpers exposed through an offline CLI"
+    "receipt integrity helpers exposed through an offline CLI",
+    "v0.2.0 stage-lease pipeline orchestrator removes private workspace paths, external runtime dispatchers, and domain-specific defaults",
+    "v0.2.0 PreToolUse guard parameterizes rules purely from caller-supplied policy JSON",
+    "v0.2.0 visual route recommender and coupling gate generalize platform/profile enums and omit private account branding"
   ],
   "synthetic_only": true,
   "baseline_edition": "0.1.0",

@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Visual-Semantic Coupling Specification Schema v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "spec_id",
+    "platform",
+    "aspect_ratio",
+    "canvas",
+    "pages"
+  ],
+  "properties": {
+    "schema_version": { "const": "visual-coupling-spec.v1" },
+    "spec_id": { "type": "string", "minLength": 2 },
+    "platform": {
+      "type": "string",
+      "enum": ["portrait_feed", "article_card", "formal_report", "generic_card"]
+    },
+    "aspect_ratio": {
+      "type": "string",
+      "enum": ["3:4", "4:3", "1:1", "16:9"]
+    },
+    "canvas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "safe_margin_px"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 600 },
+        "height": { "type": "integer", "minimum": 600 },
+        "safe_margin_px": { "type": "integer", "minimum": 24 }
+      }
+    },
+    "palette": { "$ref": "#/$defs/palette" },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": { "$ref": "#/$defs/page" }
+    }
+  },
+  "$defs": {
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["background_hex", "text_hex"],
+      "properties": {
+        "background_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "text_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "muted_text_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "surface_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "accent_hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+      }
+    },
+    "text_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "role", "text"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "role": {
+          "type": "string",
+          "enum": ["title", "subtitle", "body", "label", "annotation", "badge", "source"]
+        },
+        "text": { "type": "string", "minLength": 1 }
+      }
+    },
+    "data_claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claim_id", "statement", "anchor_id"],
+      "properties": {
+        "claim_id": { "type": "string", "minLength": 1 },
+        "statement": { "type": "string", "minLength": 2 },
+        "anchor_id": { "type": "string", "minLength": 1 },
+        "unit": { "type": "string" },
+        "source_ref": { "type": "string" }
+      }
+    },
+    "visual_element": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "binds_to_text",
+        "semantic_role",
+        "semantic_purpose",
+        "deletion_impact"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": {
+          "type": "string",
+          "enum": ["icon", "illustration", "data-chart", "diagram", "evidence-crop", "annotated-box"]
+        },
+        "binds_to_text": { "type": "string", "minLength": 1 },
+        "semantic_role": {
+          "type": "string",
+          "enum": [
+            "explanatory-illustration",
+            "diagram",
+            "action-icon",
+            "status-icon",
+            "entity-icon",
+            "data-encoding",
+            "evidence-crop",
+            "decoration"
+          ]
+        },
+        "semantic_purpose": { "type": "string", "minLength": 4 },
+        "deletion_impact": { "type": "string", "minLength": 10 },
+        "icon_id": { "type": "string" },
+        "source_type": {
+          "type": "string",
+          "enum": ["real-capture", "screen-capture", "document-scan", "svg-diagram", "generated-metaphor"]
+        },
+        "asset_path": { "type": "string" },
+        "rights_verified": { "type": "boolean" },
+        "privacy_scrubbed": { "type": "boolean" },
+        "x_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "y_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "w_pct": { "type": "number", "minimum": 1, "maximum": 100 },
+        "h_pct": { "type": "number", "minimum": 1, "maximum": 100 }
+      }
+    },
+    "coherence_proof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "why_merged_visual",
+        "standalone_decoration_count",
+        "deletion_test_passed"
+      ],
+      "properties": {
+        "why_merged_visual": { "type": "string", "minLength": 8 },
+        "standalone_decoration_count": { "type": "integer", "minimum": 0 },
+        "deletion_test_passed": { "type": "boolean" }
+      }
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "page_id",
+        "page_index",
+        "route_id",
+        "title",
+        "text_blocks",
+        "data_claims",
+        "visual_elements",
+        "coherence_proof"
+      ],
+      "properties": {
+        "page_id": { "type": "string", "minLength": 2 },
+        "page_index": { "type": "integer", "minimum": 1 },
+        "route_id": { "type": "string", "minLength": 2 },
+        "title": { "type": "string", "minLength": 2 },
+        "palette": { "$ref": "#/$defs/palette" },
+        "text_blocks": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/text_block" }
+        },
+        "data_claims": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/data_claim" }
+        },
+        "visual_elements": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/visual_element" }
+        },
+        "coherence_proof": { "$ref": "#/$defs/coherence_proof" }
+      }
+    }
+  }
+}

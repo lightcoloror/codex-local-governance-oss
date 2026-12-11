@@ -1,0 +1,35 @@
+{
+  "schema_version": "local-pretooluse-policy.v1",
+  "protected_tools": ["run_command"],
+  "watchdog_markers": ["watchdog_runner.py", "run-with-watchdog.ps1"],
+  "forbidden_flag_rules": [
+    {
+      "id": "forbid_skip_all_checks",
+      "pattern": "(?:^|\\s)--skip-all-checks(?:=|\\s|$)",
+      "message": "Flag --skip-all-checks is disabled by governance policy."
+    }
+  ],
+  "protected_frontdoor_rules": [
+    {
+      "id": "protect_release_publisher",
+      "action_id": "publish_release",
+      "pattern": "(?:^|\\s)deploy_artifact\\.py\\b",
+      "allowed_stage_ids": ["s2_release", "s3_host_synthesis"],
+      "min_bypass_reason_len": 6
+    }
+  ],
+  "require_wrapper_rules": [
+    {
+      "id": "require_wrapper_heavy_runner",
+      "pattern": "(?:^|[;&|]\\s*)(?:python\\s+)?heavy_runner\\.py\\b",
+      "allow_if_pattern": "(?:^|\\s)(?:--help|--version)(?:\\s|$)",
+      "message": "Heavy execution must be wrapped with watchdog_runner.py -- <cmd>."
+    },
+    {
+      "id": "require_wrapper_pytest",
+      "pattern": "(?:^|[;&|]\\s*)(?:python\\s+-m\\s+)?pytest\\b",
+      "allow_if_pattern": "(?:^|\\s)(?:--help|--version)(?:\\s|$)",
+      "message": "Test runner must be wrapped with watchdog_runner.py -- <cmd>."
+    }
+  ]
+}
