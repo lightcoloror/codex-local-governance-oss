@@ -106,3 +106,9 @@ Version 0.2.0 adds three sanitized, domain-agnostic control-plane modules under 
    governance-visual-gate recommend-route --routes examples/orchestration/route-table.synthetic.json --platform portrait_feed --page-role step_roadmap --profile primary
    governance-visual-gate validate-spec --spec examples/orchestration/visual-spec.synthetic.json --routes examples/orchestration/route-table.synthetic.json
    ```
+
+## About the Author
+
+I’m [Bingcan (Lucas) Huang](https://tuyujia.com.cn/acan/), an insurance broker with a background in Chinese medicine who builds software with AI in his spare time.
+
+You can also browse [my other tools](https://tuyujia.com.cn/acan/tools.html) or read [how I got here](https://tuyujia.com.cn/acan/cv/index.html).
