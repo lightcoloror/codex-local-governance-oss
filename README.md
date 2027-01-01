@@ -107,6 +107,26 @@ Version 0.2.0 adds three sanitized, domain-agnostic control-plane modules under 
    governance-visual-gate validate-spec --spec examples/orchestration/visual-spec.synthetic.json --routes examples/orchestration/route-table.synthetic.json
    ```
 
+## Provider quota circuit breaker
+
+[`provider_quota_state.py`](provider_quota_state.py) records quota state per
+configured provider ID. An explicit `resetAt` or an error such as
+`Resets in 1h2m3s` lets the next hook check restore `ok` at the deadline.
+With an unknown deadline, `exhausted` moves to `half_open` after four hours and
+admits one attempt. A successful attempt restores `ok`. A quota error or an
+unconfirmed attempt after 15 minutes returns the provider to `exhausted`.
+
+See the [hook example](examples/orchestration/provider_quota_hook.py) for
+refreshing a one-line status in PreInvocation and checking quota after the
+host's policy has allowed a PreToolUse call. Supply an explicit writable state
+path outside the checkout and a tuple of provider IDs such as
+`("primary-provider", "secondary-provider")`. For automatic error and
+completion evidence, pass the path to a checkpointed T3 SQLite projection.
+Reads use the snapshot on disk. For a direct statement such as
+`primary-provider 额度耗尽。` or `primary-provider 额度已重置。`, pass the
+text and an offset-aware timestamp only after authenticating the user turn.
+Any fallback is a suggestion for the host to validate before dispatch.
+
 ## About the Author
 
 I’m [Bingcan (Lucas) Huang](https://tuyujia.com.cn/acan/), an insurance broker with a background in Chinese medicine who builds software with AI in his spare time.

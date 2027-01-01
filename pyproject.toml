@@ -29,6 +29,7 @@ py-modules = [
   "pipeline_lease_guard",
   "pipeline_orchestrator",
   "pretooluse_guard",
+  "provider_quota_state",
   "visual_coupling_gate",
 ]
 include-package-data = true
