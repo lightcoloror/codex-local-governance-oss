@@ -19,6 +19,7 @@ governance-contract = "contract_integrity:main"
 governance-bundle = "portable_contracts:main"
 governance-pipeline = "pipeline_orchestrator:main"
 governance-pretooluse-guard = "pretooluse_guard:main"
+governance-quota = "provider_quota_state:main"
 governance-visual-gate = "visual_coupling_gate:main"
 
 [tool.setuptools]

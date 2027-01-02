@@ -1,0 +1,50 @@
+{
+  "role_routing_v2": {
+    "roles": {
+      "routine_executor": {
+        "active_baseline": [
+          {
+            "providerInstanceId": "primary-provider",
+            "model": "routine-model"
+          },
+          {
+            "providerInstanceId": "secondary-provider",
+            "model": "routine-model"
+          },
+          {
+            "providerInstanceId": "tertiary-provider",
+            "model": "standard-model"
+          }
+        ]
+      },
+      "complex_decision": {
+        "active_baseline": [
+          {
+            "providerInstanceId": "secondary-provider",
+            "model": "complex-model"
+          },
+          {
+            "providerInstanceId": "tertiary-provider",
+            "model": "complex-model"
+          }
+        ]
+      }
+    },
+    "quota_exhausted_fallback": {
+      "fallback_pool": [
+        {
+          "providerInstanceId": "secondary-provider",
+          "model": "complex-model"
+        },
+        {
+          "providerInstanceId": "tertiary-provider",
+          "model": "standard-model"
+        },
+        {
+          "providerInstanceId": "backup-provider",
+          "model": "backup-model"
+        }
+      ]
+    }
+  }
+}

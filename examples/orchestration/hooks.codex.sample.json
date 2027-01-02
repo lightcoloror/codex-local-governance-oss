@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I -B examples/orchestration/codex_quota_priority_hook.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^(?:mcp[_-]+t3[-_]code[_-]+)?(?:delegate_task|tool_call)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I -B examples/orchestration/codex_quota_priority_hook.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

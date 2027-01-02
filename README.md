@@ -107,25 +107,69 @@ Version 0.2.0 adds three sanitized, domain-agnostic control-plane modules under 
    governance-visual-gate validate-spec --spec examples/orchestration/visual-spec.synthetic.json --routes examples/orchestration/route-table.synthetic.json
    ```
 
-## Provider quota circuit breaker
+## Provider quota circuit breaker, TTL priority override & dual-end hooks
 
-[`provider_quota_state.py`](provider_quota_state.py) records quota state per
-configured provider ID. An explicit `resetAt` or an error such as
-`Resets in 1h2m3s` lets the next hook check restore `ok` at the deadline.
-With an unknown deadline, `exhausted` moves to `half_open` after four hours and
-admits one attempt. A successful attempt restores `ok`. A quota error or an
-unconfirmed attempt after 15 minutes returns the provider to `exhausted`.
+[`provider_quota_state.py`](provider_quota_state.py) (`governance-quota`) maintains
+an offline, file-locked quota state per configured provider ID and layers a
+time-bounded `priority_override` on top without touching provider APIs.
 
-See the [hook example](examples/orchestration/provider_quota_hook.py) for
-refreshing a one-line status in PreInvocation and checking quota after the
-host's policy has allowed a PreToolUse call. Supply an explicit writable state
-path outside the checkout and a tuple of provider IDs such as
-`("primary-provider", "secondary-provider")`. For automatic error and
-completion evidence, pass the path to a checkpointed T3 SQLite projection.
-Reads use the snapshot on disk. For a direct statement such as
-`primary-provider 额度耗尽。` or `primary-provider 额度已重置。`, pass the
-text and an offset-aware timestamp only after authenticating the user turn.
-Any fallback is a suggestion for the host to validate before dispatch.
+- **Circuit breaker**: an explicit `resetAt` or an error such as `Resets in 1h2m3s`
+  restores `ok` at the deadline. With an unknown deadline, `exhausted` moves to
+  `half_open` after 4 hours and admits at most one probe; a completed turn restores
+  `ok`, while a quota error or 15-minute unconfirmed probe returns to `exhausted`.
+- **TTL temporary priority override (`set-override`)**: records `order`,
+  `expires_at` (or `--ttl-hours 25`), `extend_while_exhausted`, `clear_on_reset`,
+  `clear_when_all_exhausted`, `reason`, and optional `cycle_resets_at` rollout
+  cycle baselines. An active override auto-extends past `expires_at` while any
+  watched provider remains `exhausted`, and auto-clears on explicit reset, rollout
+  cycle advance, or when all preferred providers are exhausted. Temporary priority
+  constrains online provider order only and never overrides task-difficulty model
+  routing.
+
+```sh
+governance-quota init --state .tmp-run/quota-state.json --providers primary-provider,secondary-provider,tertiary-provider
+governance-quota set-override --state .tmp-run/quota-state.json --providers primary-provider,secondary-provider,tertiary-provider \
+  --ttl-hours 25 --order primary-provider,secondary-provider,tertiary-provider \
+  --extend-while-exhausted tertiary-provider --clear-on-reset tertiary-provider \
+  --clear-when-all-exhausted primary-provider,secondary-provider --reason "temporary priority window"
+governance-quota status --state .tmp-run/quota-state.json --providers primary-provider,secondary-provider,tertiary-provider
+governance-quota set-override --state .tmp-run/quota-state.json --providers primary-provider,secondary-provider,tertiary-provider --clear
+```
+
+- **Dual-end hook bridge examples** (both reading the same locked state file):
+  - **Antigravity / supervisor end**: [`examples/orchestration/provider_quota_hook.py`](examples/orchestration/provider_quota_hook.py)
+    and [`examples/orchestration/hooks.antigravity.sample.json`](examples/orchestration/hooks.antigravity.sample.json)
+    inject `[实时额度]` (plus `[临时派单优先级]` when active) in `PreInvocation` and
+    gate `PreToolUse` with half-open probe reservation and override-aware fallback suggestions.
+  - **Codex end**: [`examples/orchestration/codex_quota_priority_hook.py`](examples/orchestration/codex_quota_priority_hook.py),
+    [`examples/orchestration/hooks.codex.sample.json`](examples/orchestration/hooks.codex.sample.json),
+    and [`examples/orchestration/quota-routing.synthetic.json`](examples/orchestration/quota-routing.synthetic.json)
+    remain silent (`{}`) on `UserPromptSubmit` when all providers are `ok` without an
+    override, guard against automated delegated-prompt spoofing, fail open on errors,
+    never hard-block `ok` providers during an override, and deny `PreToolUse`
+    `delegate_task` calls targeting an `exhausted` provider with a next-`ok` suggestion.
+
+```mermaid
+flowchart LR
+    E1["Projection SQLite & Rollout JSONL"] --> Core["provider_quota_state.py (Locked State)"]
+    E2["Verified User Claim / set-override CLI"] --> Core
+    subgraph CoreGroup["Shared Local State"]
+        Core --> CB["Circuit Breaker (ok / exhausted / half_open)"]
+        Core --> TTL["TTL priority_override (expires_at / extend / auto-clear)"]
+    end
+    CB --> AG["Antigravity Hook (PreInvocation + PreToolUse)"]
+    TTL --> AG
+    CB --> CX["Codex Hook (UserPromptSubmit + PreToolUse)"]
+    TTL --> CX
+    AG --> Out1["Board & Override Injection / Probe Gate"]
+    CX --> Out2["Silent-When-OK Context / Exhausted Deny + OK Fallback"]
+```
+
+Supply an explicit writable state path outside the checkout and explicit provider
+IDs such as `("primary-provider", "secondary-provider")`. Pass direct user
+statements such as `primary-provider 额度耗尽。` or `primary-provider 额度已重置。`
+with an offset-aware timestamp only after authenticating a native user turn. Any
+fallback is a suggestion for the host to validate before dispatch.
 
 ## About the Author
 

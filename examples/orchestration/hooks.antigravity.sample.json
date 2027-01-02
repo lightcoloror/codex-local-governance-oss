@@ -1,0 +1,27 @@
+{
+  "provider-quota-guard": {
+    "PreInvocation": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I -B examples/orchestration/provider_quota_hook.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^(?:mcp[_-]+t3[-_]code[_-]+)?(?:delegate_task|tool_call)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I -B examples/orchestration/provider_quota_hook.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
